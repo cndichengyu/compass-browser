@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浏览器 · Compass Browser — 通透如水，疾速如风</title>
+  <meta name="description" content="浏览器 Compass Browser：基于真实 Chromium Blink/V8 内核，在安卓端 1:1 复刻 Apple Safari iOS 26 液态玻璃浏览体验。支持网页底部实时光学折射、深浅区自动适配、自定义搜索引擎、Multi-Profile 真无痕与跨站追踪防护。" />
+  <meta name="theme-color" content="#F5F7FA" />
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-soft: #ECF0F6;
+      --ink: #0F141E;
+      --ink-2: #525B6C;
+      --ink-3: #8690A2;
+      --line: rgba(15, 20, 30, 0.09);
+      --line-strong: rgba(15, 20, 30, 0.16);
+      --blue: #007AFF;
+      --blue-hover: #0062D6;
+      --cyan: #3CC4FF;
+      --blue-soft: rgba(0, 122, 255, 0.10);
+      --red: #FF3B30;
+      --green: #07C160;
+      --alipay: #1677FF;
+      --dark-bg: #090B10;
+      --dark-card: #121620;
+      --dark-line: rgba(255, 255, 255, 0.10);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    .wrap {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ==================== 1. Safari 悬浮玻璃顶栏 ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(245, 247, 250, 0.80);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.22);
+    }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      padding-left: 9px;
+      border-left: 1px solid var(--line-strong);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .nav a { transition: color 0.18s; }
+    .nav a:hover { color: var(--blue); }
+    .nav-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 17px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.18s, transform 0.18s;
+    }
+    .nav-dl:hover { background: var(--blue); transform: translateY(-1px); }
+
+    /* ==================== 2. 首屏 Hero：Safari 光学罗盘视觉 + 多视图切换实机 ==================== */
+    .hero {
+      position: relative;
+      padding: 46px 0 68px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -140px -80px auto;
+      height: 620px;
+      background:
+        radial-gradient(620px 360px at 74% 24%, rgba(60, 196, 255, 0.22), transparent 72%),
+        radial-gradient(520px 340px at 20% 10%, rgba(0, 122, 255, 0.11), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(350px, 0.88fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(15, 20, 30, 0.04);
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+    }
+    .hero-title {
+      font-size: clamp(44px, 5.6vw, 72px);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.045em;
+      margin-bottom: 20px;
+      color: var(--ink);
+    }
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, #007AFF 0%, #1AA3FF 55%, #00B4D8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-desc {
+      font-size: 17px;
+      color: var(--ink-2);
+      line-height: 1.7;
+      max-width: 550px;
+      margin-bottom: 30px;
+    }
+
+    /* 主操作按钮 + 国内多节点测速下拉 */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1686FF 0%, #007AFF 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 122, 255, 0.28);
+      transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(0, 122, 255, 0.34);
+      filter: brightness(1.04);
+    }
+
+    .mirror-box { position: relative; }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .btn-ghost:hover { border-color: var(--blue); background: #fff; }
+
+    .mirror-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 270px;
+      padding: 8px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 20px 50px rgba(15, 20, 30, 0.15);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 60;
+    }
+    .mirror-box.open .mirror-menu {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .mirror-head {
+      padding: 5px 10px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 5px;
+    }
+    .mirror-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .mirror-item:hover { background: var(--bg); }
+    .mirror-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+    .mirror-item em {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+    .mirror-item.active em { color: var(--blue); }
+
+    .mirror-status {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-bottom: 28px;
+    }
+
+    /* 首屏指标数据条 */
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      max-width: 540px;
+    }
+    .metric-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .metric-val span { color: var(--blue); font-size: 15px; font-weight: 700; }
+    .metric-lab {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* 右侧：主实机展示 + 4 视图切换胶囊 */
+    .hero-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .phone-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 24px;
+    }
+    .phone-ghost {
+      position: absolute;
+      width: 242px;
+      aspect-ratio: 9 / 19.6;
+      border-radius: 40px;
+      overflow: hidden;
+      border: 6px solid #1C2029;
+      box-shadow: 0 24px 60px rgba(15, 20, 30, 0.16);
+      transform: translateX(96px) translateY(22px) scale(0.88) rotate(5deg);
+      opacity: 0.78;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    .phone-ghost img { width: 100%; height: 100%; object-fit: cover; }
+    .phone-main {
+      position: relative;
+      z-index: 2;
+      width: 286px;
+      aspect-ratio: 9 / 19.8;
+      border-radius: 46px;
+      padding: 8px;
+      background: linear-gradient(145deg, #2C313D 0%, #11141B 52%, #242A36 100%);
+      box-shadow:
+        0 34px 80px rgba(15, 20, 30, 0.24),
+        0 8px 22px rgba(0, 122, 255, 0.10),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 39px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.22s ease;
+    }
+    .hero-switcher {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line-strong);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 8px 24px rgba(15, 20, 30, 0.06);
+    }
+    .hero-switcher button {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+    .hero-switcher button.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28);
+    }
+
+    /* ==================== 3. 浏览器专属交互实验室：液态玻璃光学 + 自定义搜索引擎 ==================== */
+    .section {
+      padding: 76px 0;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.14;
+    }
+    .sec-sub {
+      font-size: 15px;
+      color: var(--ink-2);
+      max-width: 460px;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: 0 12px 36px rgba(15, 20, 30, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .lab-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .lab-card p {
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    /* 左侧实验：网页实时液态玻璃折射模拟窗 */
+    .glass-demo-stage {
+      position: relative;
+      height: 230px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      user-select: none;
+    }
+    .glass-demo-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+    }
+    .bg-neo {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #F5E92E 0px, #B8EB32 24px, #35D06A 48px, #89ECE8 72px, #F4F89A 96px
+        );
+    }
+    .bg-watch {
+      background:
+        radial-gradient(circle at 28% 42%, rgba(255, 45, 65, 0.72), transparent 44%),
+        radial-gradient(circle at 72% 48%, rgba(36, 224, 96, 0.58), transparent 46%),
+        linear-gradient(180deg, #07080B 0%, #11131A 100%);
+    }
+    .bg-ipad {
+      background:
+        radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.55), transparent 55%),
+        linear-gradient(135deg, #8ECAE6 0%, #A9DEF9 48%, #5AA9E6 100%);
+    }
+    .demo-caption-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.72);
+      color: #111;
+      backdrop-filter: blur(10px);
+    }
+    .glass-demo-stage.is-dark .demo-caption-tag {
+      background: rgba(18, 20, 26, 0.72);
+      color: #fff;
+    }
+    .demo-safari-bar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.28s ease;
+    }
+    .demo-glass-circle, .demo-glass-pill {
+      height: 46px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px) saturate(1.45);
+      -webkit-backdrop-filter: blur(10px) saturate(1.45);
+      background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(255,255,255,0.22));
+      border: 1px solid rgba(15, 20, 30, 0.14);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.82),
+        inset -1px -1px 0 rgba(255,255,255,0.52),
+        0 10px 26px rgba(15, 20, 30, 0.16);
+      color: #0B0D12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .demo-glass-circle { width: 46px; flex-shrink: 0; font-size: 17px; font-weight: 600; }
+    .demo-glass-pill {
+      flex: 1;
+      padding: 0 16px;
+      justify-content: space-between;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .glass-demo-stage.is-dark .demo-glass-circle,
+    .glass-demo-stage.is-dark .demo-glass-pill {
+      background: linear-gradient(180deg, rgba(46, 50, 62, 0.56), rgba(24, 26, 34, 0.44));
+      border-color: rgba(255, 255, 255, 0.20);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.34),
+        0 10px 28px rgba(0, 0, 0, 0.44);
+      color: #FFFFFF;
+    }
+    .demo-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .demo-pills button {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      transition: background 0.16s, color 0.16s;
+    }
+    .demo-pills button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* 右侧实验：自定义搜索引擎 %s 模板实时预览器 */
+    .se-lab-box {
+      border-radius: 22px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .se-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .se-chips button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+      transition: all 0.16s;
+    }
+    .se-chips button.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .se-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 4px 14px rgba(15, 20, 30, 0.04);
+    }
+    .se-input-row input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: transparent;
+    }
+    .se-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .se-preview {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px dashed var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      word-break: break-all;
+    }
+    .se-preview strong { color: var(--blue); }
+
+    /* ==================== 4. 深邃光学实验室：五维功能联动实机 ==================== */
+    .dark-band {
+      background: var(--dark-bg);
+      color: #F4F6FA;
+      padding: 86px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .dark-band::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(600px 420px at 78% 32%, rgba(0, 122, 255, 0.18), transparent 70%),
+        radial-gradient(480px 360px at 14% 80%, rgba(60, 196, 255, 0.10), transparent 72%);
+      pointer-events: none;
+    }
+    .dark-band .wrap { position: relative; }
+    .dark-band .sec-sub { color: rgba(244, 246, 250, 0.64); }
+
+    .feature-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .feat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feat-row {
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+    .feat-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .feat-row.active {
+      background: rgba(0, 122, 255, 0.14);
+      border-color: rgba(60, 196, 255, 0.36);
+    }
+    .feat-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      padding-top: 3px;
+    }
+    .feat-row h4 {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+    .feat-row p {
+      font-size: 13.5px;
+      color: rgba(244, 246, 250, 0.68);
+      line-height: 1.58;
+    }
+    .dark-phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .dark-phone-cap {
+      font-size: 13px;
+      color: rgba(244, 246, 250, 0.72);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* ==================== 5. Chromium 内核与隐私架构 Bento ==================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .bento-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 122, 255, 0.28);
+      box-shadow: 0 14px 36px rgba(15, 20, 30, 0.06);
+    }
+    .bento-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .bento-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .bento-card p {
+      font-size: 13.8px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    /* ==================== 6. 实机全览画廊 + 灯箱 ==================== */
+    .gallery-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gallery-filters button {
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+      transition: all 0.16s;
+    }
+    .gallery-filters button.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 12px;
+      text-align: left;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .shot-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 38px rgba(15, 20, 30, 0.09);
+    }
+    .shot-thumb {
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 9 / 19.6;
+      background: #E9EEF5;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+    }
+    .shot-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .shot-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .shot-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .shot-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* 灯箱 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(9, 11, 16, 0.88);
+      backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-height: 92vh;
+    }
+    .lightbox-inner img {
+      max-height: 80vh;
+      width: auto;
+      border-radius: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+    .lightbox-cap { color: rgba(255, 255, 255, 0.88); font-size: 14px; font-weight: 600; }
+    .lightbox-close {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== 7. 版本发布 + 直接外露「请开发者喝杯咖啡」 ==================== */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .release-card, .donate-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(15, 20, 30, 0.04);
+    }
+    .rel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .rel-ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rel-ver strong { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+    .rel-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .rel-notes {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .rel-notes li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.62;
+    }
+    .rel-notes li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    .rel-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 请喝咖啡直出卡（匹配 App 内设计语言） */
+    .donate-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .donate-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      max-width: 280px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+    }
+    .donate-tabs button {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: all 0.2s;
+    }
+    .donate-tabs button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(15, 20, 30, 0.10);
+    }
+    .donate-qr-panel {
+      width: 100%;
+      max-width: 310px;
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      background: linear-gradient(180deg, #07C160 0%, #059E4E 100%);
+      color: #fff;
+      box-shadow: 0 16px 36px rgba(7, 193, 96, 0.26);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+    .donate-qr-panel.alipay {
+      background: linear-gradient(180deg, #1677FF 0%, #0E5EDB 100%);
+      box-shadow: 0 16px 36px rgba(22, 119, 255, 0.26);
+    }
+    .donate-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.20);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .donate-qr-frame {
+      width: 196px;
+      height: 196px;
+      border-radius: 18px;
+      background: #fff;
+      padding: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+    }
+    .donate-qr-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+    .donate-hint { font-size: 12.5px; color: rgba(255, 255, 255, 0.92); line-height: 1.5; }
+
+    /* ==================== 8. 页脚 & Apple Suite 家族联动 ==================== */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 0 46px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .footer-right a {
+      color: var(--ink-2);
+      font-weight: 500;
+      transition: color 0.16s;
+    }
+    .footer-right a:hover { color: var(--blue); }
+
+    @media (max-width: 960px) {
+      .hero-grid, .lab-grid, .feature-split, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { display: none; }
+      .phone-ghost { display: none; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 18px; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .hero-metrics { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .metric-val { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 悬浮玻璃顶栏 -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#" class="brand">
+        <img src="images/icon.svg" alt="浏览器 Compass Browser" />
+        <span>浏览器 · Compass Browser</span>
+        <span class="brand-ver" id="navVer">v1.0.0</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#lab">液态折射</a>
+        <a href="#features">核心体验</a>
+        <a href="#architecture">Chromium 内核</a>
+        <a href="#gallery">实机画面</a>
+        <a href="#donate">请喝咖啡</a>
+      </nav>
+      <a class="nav-dl js-dl-primary" href="https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk">
+        <span>高速下载</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- 2. 首屏 Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>CHROMIUM BLINK / V8 · iOS 26 LIQUID GLASS · ANDROID</span>
+        </div>
+        <h1 class="hero-title">
+          通透如水，<br />
+          <em>疾速如风。</em>
+        </h1>
+        <p class="hero-desc">
+          基于真实 Chromium 内核，在安卓端 1:1 复刻 Apple Safari iOS 26 液态玻璃浏览体验。网页底部实时光学弯曲折射、随页面明暗区自动切换亮暗玻璃、自由自定义搜索引擎与跨站追踪防护，闭源免费、零广告零打扰。
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary js-dl-primary" href="https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="heroDlText">免费高速下载 v1.0.0</span>
+          </a>
+
+          <div class="mirror-box" id="mirrorBox">
+            <button type="button" class="btn-ghost" id="mirrorToggle" aria-expanded="false">
+              <span id="mirrorBtnLabel">高速线路 1</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="mirror-menu" role="menu">
+              <div class="mirror-head" id="mirrorHead">国内加速线路自动测速 · 12.9 MB</div>
+              <div id="mirrorItems"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mirror-status" id="mirrorStatus">正在自动测速选择国内最快线路 · Android 8.0+ · 免费闭源无广告</div>
+
+        <div class="hero-metrics">
+          <div>
+            <div class="metric-val">14<span>ms</span></div>
+            <div class="metric-lab">全折射 GPU P50 帧时</div>
+          </div>
+          <div>
+            <div class="metric-val">100<span>+</span></div>
+            <div class="metric-lab">内置跨站追踪拦截域</div>
+          </div>
+          <div>
+            <div class="metric-val">0<span>广告</span></div>
+            <div class="metric-lab">零弹窗零推送极简内核</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧实机展示台 -->
+      <div class="hero-stage">
+        <div class="phone-wrap">
+          <div class="phone-ghost">
+            <img id="heroGhostImg" src="images/start_wallpaper.png" alt="液态壁纸起始页" />
+          </div>
+          <div class="phone-main">
+            <div class="phone-screen">
+              <img id="heroMainImg" src="images/web_refraction.png" alt="Compass Browser 网页实时液态玻璃折射实机截图" />
+            </div>
+          </div>
+        </div>
+        <div class="hero-switcher" id="heroSwitcher">
+          <button type="button" class="active" data-main="images/web_refraction.png" data-ghost="images/start_wallpaper.png">网页彩条折射</button>
+          <button type="button" data-main="images/web_dark_refraction.png" data-ghost="images/web_refraction.png">暗区自动切换</button>
+          <button type="button" data-main="images/start_wallpaper.png" data-ghost="images/tab_overview.png">液态壁纸起始页</button>
+          <button type="button" data-main="images/tab_overview.png" data-ghost="images/start_light.png">标签页概览</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 浏览器专属交互实验室 -->
+  <section class="section" id="lab">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">INTERACTIVE BROWSER LAB</div>
+          <h2 class="sec-title">直接在网页里，先试一试它的细腻。</h2>
+        </div>
+        <p class="sec-sub">不必盲目下载——在这里即可直观体验底栏明暗自适应折射逻辑，以及自定义搜索引擎 %s 模板即时拼接。</p>
+      </div>
+
+      <div class="lab-grid">
+        <!-- 左：液态玻璃明暗自适应实验 -->
+        <div class="lab-card">
+          <div>
+            <h3>网页底栏明暗自适应液态玻璃</h3>
+            <p>客户端对悬浮底栏后方 12 点像素做微秒级亮度探测，滚动经过浅彩图、纯黑英雄区或蔚蓝背景时自动切换亮/暗玻璃与黑/白图标。</p>
+          </div>
+          <div class="glass-demo-stage" id="glassDemoStage">
+            <div class="glass-demo-bg bg-neo" id="glassDemoBg"></div>
+            <div class="demo-caption-tag" id="glassDemoTag">LIGHT GLASS · 亮彩折射模式</div>
+            <div class="demo-safari-bar">
+              <div class="demo-glass-circle">‹</div>
+              <div class="demo-glass-pill">
+                <span>≡</span>
+                <span id="glassDemoDomain">apple.com.cn</span>
+                <span>↻</span>
+              </div>
+              <div class="demo-glass-circle">⧉</div>
+            </div>
+          </div>
+          <div class="demo-pills" id="glassScenePills">
+            <button type="button" class="active" data-scene="neo">MacBook Neo 亮彩</button>
+            <button type="button" data-scene="watch">Apple Watch 纯黑区</button>
+            <button type="button" data-scene="ipad">iPad Air 蔚蓝区</button>
+          </div>
+        </div>
+
+        <!-- 右：自定义搜索引擎实时模拟 -->
+        <div class="lab-card">
+          <div>
+            <h3>自定义搜索引擎 · %s 模板即时生效</h3>
+            <p>内置 5 大主流引擎与独立二级管理页，一键填入 AI 搜索与垂直站点，也可自由添加私有 SearXNG 或企业内网检索模板。</p>
+          </div>
+          <div class="se-lab-box">
+            <div class="se-chips" id="sePresetChips">
+              <button type="button" class="active" data-name="秘塔AI" data-tmpl="https://metaso.cn/?q=%s">秘塔AI</button>
+              <button type="button" data-name="Perplexity" data-tmpl="https://www.perplexity.ai/search?q=%s">Perplexity</button>
+              <button type="button" data-name="B站" data-tmpl="https://search.bilibili.com/all?keyword=%s">B站</button>
+              <button type="button" data-name="小红书" data-tmpl="https://www.xiaohongshu.com/search_result?keyword=%s">小红书</button>
+              <button type="button" data-name="GitHub" data-tmpl="https://github.com/search?q=%s">GitHub</button>
+              <button type="button" data-name="百度" data-tmpl="https://www.baidu.com/s?wd=%s">百度</button>
+            </div>
+            <div class="se-input-row">
+              <span class="se-badge" id="seActiveBadge">秘塔AI</span>
+              <input id="seQueryInput" type="text" value="iOS 26 液态玻璃" placeholder="输入搜索关键词试试…" />
+            </div>
+            <div class="se-preview">
+              目标网址：<strong id="sePreviewUrl">https://metaso.cn/?q=iOS%2026%20%E6%B6%B2%E6%80%81%E7%8E%BB%E7%92%83</strong>
+            </div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-3);">在应用内「设置 → 搜索引擎」中，即使省略 <code>%s</code> 也会自动补全 <code>?q=%s</code>，地址栏输入即时弹出对应引擎联想。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 深色光学展示带：五维体验联动 -->
+  <section class="dark-band" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">FIVE PILLARS OF CRAFT</div>
+          <h2 class="sec-title">每一处交互，都按原生直觉打磨。</h2>
+        </div>
+        <p class="sec-sub">点击左侧任意特性，切换右侧真实 Android 模拟器实拍画面，所见即所得。</p>
+      </div>
+
+      <div class="feature-split">
+        <div class="feat-list" id="featList">
+          <button type="button" class="feat-row active" data-img="images/web_refraction.png" data-cap="网页实时底部条带折射 + 45° 对角高光棱线">
+            <span class="feat-num">01</span>
+            <div>
+              <h4>网页实时曲面折射与滚动收起底栏</h4>
+              <p>双缓冲 148dp 局部条带采集 + GPU 120fps 平推纹理，下滑自动弹簧收缩为居中迷你域名胶囊，横划地址栏直接切标签页。</p>
+            </div>
+          </button>
+          <button type="button" class="feat-row" data-img="images/start_wallpaper.png" data-cap="起始页 / 书签 / 阅读列表 / 历史记录 四段水滴中枢">
+            <span class="feat-num">02</span>
+            <div>
+              <h4>四段液态水滴中枢与 11 款苹果风壁纸</h4>
+              <p>顶部 4 段分段栏与原生 Pager 零重组联动，拖动时指示囊瞬间膨胀化作透明折射水滴；支持 11 款程序壁纸与相册照片。</p>
+            </div>
+          </button>
+          <button type="button" class="feat-row" data-img="images/search_engines.png" data-cap="内置 + 自定义搜索引擎二级管理页，支持 %s 模板与一键预设">
+            <span class="feat-num">03</span>
+            <div>
+              <h4>自定义搜索引擎与 0ms 贴键盘搜索</h4>
+              <p>二级页面集中管理内置与自定义引擎；悬浮地址栏本地建议零延迟弹出，并配有 .com / .cn / 剪贴板粘贴直达胶囊。</p>
+            </div>
+          </button>
+          <button type="button" class="feat-row" data-img="images/page_menu.png" data-cap="网页菜单：阅读器、桌面网站、缩放、内容拦截、算法深色与 PDF 导出">
+            <span class="feat-num">04</span>
+            <div>
+              <h4>全功能网页菜单与 4 主题阅读器</h4>
+              <p>轻点地址栏左侧 ≡ 即可启用纯净 Readability 阅读器（纯白 / 羊皮纸 / 柔灰 / 夜间）、请求 macOS 桌面站、页内查找与打印导出 PDF。</p>
+            </div>
+          </button>
+          <button type="button" class="feat-row" data-img="images/tab_overview.png" data-cap="1:1 复刻标签页概览：独立折射层、标签页组与 Multi-Profile 无痕浏览">
+            <span class="feat-num">05</span>
+            <div>
+              <h4>标签页概览、标签组与真·无痕隔离</h4>
+              <p>单标签大卡居中、多标签双列快照网格，支持标签页组与基于 Chromium Multi-Profile 的真·无痕独立存储空间。</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="dark-phone-col">
+          <div class="phone-main">
+            <div class="phone-screen">
+              <img id="darkPhoneImg" src="images/web_refraction.png" alt="特性实机展示" />
+            </div>
+          </div>
+          <div class="dark-phone-cap" id="darkPhoneCap">网页实时底部条带折射 + 45° 对角高光棱线</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Chromium 与隐私技术规格 Bento -->
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">UNDER THE HOOD</div>
+          <h2 class="sec-title">不止好看，内核同样硬核。</h2>
+        </div>
+        <p class="sec-sub">基于现代 AndroidX WebKit 与 Jetpack Compose GPU 渲染管线构建，拒绝套壳卡顿与后台偷跑。</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card">
+          <div class="bento-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
+          </div>
+          <h3>Chromium Blink / V8 + 8 标签 LRU 池</h3>
+          <p>最多常驻 8 个硬件加速活跃 WebView，超出自动 <code>saveState</code> 休眠并在切回时秒级还原历史栈，兼顾极速切换与低内存占用。</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>100+ 跨站追踪拦截 &amp; 隐私报告</h3>
+          <p>在网络请求层实时拦截常见广告、统计与指纹追踪域名，并禁用第三方 Cookie；起始页与网页菜单随时查看站点拦截明细。</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>Multi-Profile 真·无痕浏览</h3>
+          <p>调用 AndroidX <code>WebViewFeature.MULTI_PROFILE</code> 为无痕标签分配独立配置隔离区，浏览记录、表单与 Cookie 绝不落盘。</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>原生 120Hz 高刷 &amp; 静态着色器缓存</h3>
+          <p>调用 <code>preferredDisplayModeId</code> 与 Android 15 触控升频 API；AGSL <code>RenderEffect</code> 静态常驻缓存，动画全程零 JNI 重建。</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <h3>纯净阅读器与算法深色网页</h3>
+          <p>一键抽离网页正文并支持 4 种护眼纸张与无级字号；支持 Chromium Algorithmic Darkening 与系统级打印/导出 PDF。</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3>4 线程分片高速应用内更新</h3>
+          <p>官网 + jsDelivr + GitHub API 多源检测，并发测速优选国内加速节点，支持 4 线程 HTTP Range 分片下载与包体校验。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 实机全览画廊 -->
+  <section class="section" id="gallery" style="padding-top: 20px;">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">REAL DEVICE SCREENSHOTS</div>
+          <h2 class="sec-title">全套实机画面，点击放大细看。</h2>
+        </div>
+        <div class="gallery-filters" id="galleryFilters">
+          <button type="button" class="active" data-cat="all">全部 (9)</button>
+          <button type="button" data-cat="glass">液态折射</button>
+          <button type="button" data-cat="start">起始页与标签</button>
+          <button type="button" data-cat="tools">搜索与设置</button>
+        </div>
+      </div>
+
+      <div class="filmstrip" id="filmstrip"></div>
+    </div>
+  </section>
+
+  <!-- 7. 发行说明 + 直接外露请喝咖啡 -->
+  <section class="section" id="donate" style="padding-top: 24px;">
+    <div class="wrap bottom-grid">
+      <div class="release-card">
+        <div class="rel-top">
+          <div class="rel-ver">
+            <strong id="relVer">v1.0.0</strong>
+            <span class="rel-pill" id="relSize">12.9 MB</span>
+          </div>
+          <span style="font-size:13px;color:var(--ink-3);" id="relDate">正式版 · 2026-12-24</span>
+        </div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:14px;" id="relTitle">首个正式版：Chromium 内核 + 真·网页实时液态玻璃折射</h3>
+        <ul class="rel-notes" id="releaseNotes">
+          <li>1:1 复刻 iOS 26 Safari 液态玻璃：Android 13+ AGSL 硬件实时曲面折射与 45° 对角高光，任意网页底栏实时折射下方色彩并自动切换亮暗玻璃</li>
+          <li>真实 Chromium Blink / V8 内核：8 标签 LRU 池、Multi-Profile 真无痕隔离、算法深色网页、页内查找、打印/导出 PDF、全屏视频与下载管理</li>
+          <li>自定义搜索引擎二级页：内置 5 大引擎 + 秘塔AI / Perplexity / B站 / 小红书 / GitHub 快捷预设，支持任意 %s 自定义模板与 0ms 地址栏联想</li>
+          <li>内置 100+ 跨站追踪拦截管线与实时隐私报告，内置多节点 4 线程分片高速应用内更新</li>
+        </ul>
+        <div class="rel-foot">
+          <a class="btn-primary js-dl-primary" href="https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk">
+            <span id="bottomDlText">使用「高速线路 1」下载 v1.0.0</span>
+          </a>
+          <a class="btn-ghost" id="releasesLink" href="https://github.com/cndichengyu/compass-browser/releases/tag/v1.0.0" target="_blank" rel="noopener">
+            查看 GitHub Releases
+          </a>
+        </div>
+      </div>
+
+      <!-- 直接外露收款码卡片 -->
+      <div class="donate-card">
+        <div>
+          <h3 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;">请开发者喝杯咖啡 ☕</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">独立开发、闭源免费、零广告零追踪，感谢你的支持</p>
+        </div>
+        <div class="donate-tabs" id="donateTabs">
+          <button type="button" class="active" data-ch="wechat">微信支付</button>
+          <button type="button" data-ch="alipay">支付宝</button>
+        </div>
+        <div class="donate-qr-panel" id="donateQrPanel">
+          <div class="donate-badge" id="donateBadge">微信扫一扫 · 首选推荐</div>
+          <div class="donate-qr-frame">
+            <img id="donateQrImg" src="images/qr_wechat.png" alt="微信支付收款码" />
+          </div>
+          <div class="donate-hint" id="donateHint">微信扫一扫随心赞赏，支持持续打磨更多 iOS 风格安卓原生应用</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 页脚与 Apple Suite 家族联动 -->
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 浏览器 · Compass Browser — 闭源免费发布 · 无广告零追踪</div>
+      <div class="footer-right" data-suite-links data-current="compass-browser" data-format="short">
+        <span style="color:var(--ink-3);">同系列</span>
+        <a href="https://cndichengyu.github.io/memo-notes/">备忘录</a>
+        <a href="https://cndichengyu.github.io/folio-books/">图书</a>
+        <a href="https://cndichengyu.github.io/atlas-maps/">地图</a>
+        <a href="https://cndichengyu.github.io/ios-keyboard/">输入法</a>
+        <a href="https://cndichengyu.github.io/atmos-weather/">天气</a>
+        <a href="https://cndichengyu.github.io/wave-podcasts/">播客</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 灯箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图预览">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭">✕</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* 1. Hero 4 视图实机切换 */
+      var heroSwitcher = document.getElementById('heroSwitcher');
+      var heroMainImg = document.getElementById('heroMainImg');
+      var heroGhostImg = document.getElementById('heroGhostImg');
+      heroSwitcher.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-main]');
+        if (!b) return;
+        heroSwitcher.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        heroMainImg.style.opacity = '0.3';
+        setTimeout(function () {
+          heroMainImg.src = b.getAttribute('data-main');
+          heroGhostImg.src = b.getAttribute('data-ghost');
+          heroMainImg.style.opacity = '1';
+        }, 120);
+      });
+
+      /* 2. 液态玻璃明暗自适应交互实验 */
+      var glassStage = document.getElementById('glassDemoStage');
+      var glassBg = document.getElementById('glassDemoBg');
+      var glassTag = document.getElementById('glassDemoTag');
+      var glassPills = document.getElementById('glassScenePills');
+      var sceneMap = {
+        neo:   { cls: 'bg-neo',   dark: false, tag: 'LIGHT GLASS · 亮彩折射模式' },
+        watch: { cls: 'bg-watch', dark: true,  tag: 'DARK GLASS · 暗区自动切换白图标' },
+        ipad:  { cls: 'bg-ipad',  dark: false, tag: 'LIGHT GLASS · 蔚蓝背景折射模式' }
+      };
+      glassPills.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-scene]');
+        if (!b) return;
+        glassPills.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        var s = sceneMap[b.getAttribute('data-scene')];
+        glassBg.className = 'glass-demo-bg ' + s.cls;
+        glassStage.classList.toggle('is-dark', s.dark);
+        glassTag.textContent = s.tag;
+      });
+
+      /* 3. 自定义搜索引擎 %s 模板模拟 */
+      var seChips = document.getElementById('sePresetChips');
+      var seBadge = document.getElementById('seActiveBadge');
+      var seInput = document.getElementById('seQueryInput');
+      var sePreview = document.getElementById('sePreviewUrl');
+      var curTmpl = 'https://metaso.cn/?q=%s';
+      function updateSePreview() {
+        var q = encodeURIComponent((seInput.value || '').trim() || 'Compass Browser');
+        sePreview.textContent = curTmpl.replace('%s', q);
+      }
+      seChips.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-tmpl]');
+        if (!b) return;
+        seChips.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        seBadge.textContent = b.getAttribute('data-name');
+        curTmpl = b.getAttribute('data-tmpl');
+        updateSePreview();
+      });
+      seInput.addEventListener('input', updateSePreview);
+      updateSePreview();
+
+      /* 4. 深色五维特性切换 */
+      var featList = document.getElementById('featList');
+      var darkPhoneImg = document.getElementById('darkPhoneImg');
+      var darkPhoneCap = document.getElementById('darkPhoneCap');
+      featList.addEventListener('click', function (e) {
+        var row = e.target.closest('.feat-row');
+        if (!row) return;
+        featList.querySelectorAll('.feat-row').forEach(function (r) { r.classList.remove('active'); });
+        row.classList.add('active');
+        darkPhoneImg.style.opacity = '0.32';
+        setTimeout(function () {
+          darkPhoneImg.src = row.getAttribute('data-img');
+          darkPhoneCap.textContent = row.getAttribute('data-cap');
+          darkPhoneImg.style.opacity = '1';
+        }, 110);
+      });
+
+      /* 5. 实机全览画廊 + 筛选 + 灯箱 */
+      var shots = [
+        { src: 'images/web_refraction.png',      title: '网页亮彩实时折射', tag: 'GLASS',  cat: 'glass' },
+        { src: 'images/web_dark_refraction.png', title: '网页暗区自动切深色', tag: 'DARK',   cat: 'glass' },
+        { src: 'images/start_wallpaper.png',     title: '液态壁纸起始页',   tag: 'GLASS',  cat: 'start' },
+        { src: 'images/start_light.png',         title: '经典浅色起始页',   tag: 'START',  cat: 'start' },
+        { src: 'images/tab_overview.png',        title: '标签页概览与无痕', tag: 'TABS',   cat: 'start' },
+        { src: 'images/customize_start.png',     title: '11 款苹果风壁纸',  tag: 'CUSTOM', cat: 'start' },
+        { src: 'images/page_menu.png',           title: '网页菜单与拦截器', tag: 'MENU',   cat: 'tools' },
+        { src: 'images/search_engines.png',      title: '自定义搜索引擎页', tag: 'SEARCH', cat: 'tools' },
+        { src: 'images/address_search.png',      title: '0ms 贴键盘联想',   tag: 'SEARCH', cat: 'tools' }
+      ];
+      var filmstrip = document.getElementById('filmstrip');
+      var lightbox = document.getElementById('lightbox');
+      var lightboxImg = document.getElementById('lightboxImg');
+      var lightboxCap = document.getElementById('lightboxCap');
+
+      function renderGallery(cat) {
+        filmstrip.innerHTML = '';
+        shots.filter(function (s) { return cat === 'all' || s.cat === cat; }).forEach(function (s) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shot-card';
+          btn.innerHTML =
+            '<div class="shot-thumb"><img loading="lazy" src="' + s.src + '" alt="' + s.title + '" /></div>' +
+            '<div class="shot-meta"><span class="shot-title">' + s.title + '</span><span class="shot-tag">' + s.tag + '</span></div>';
+          btn.addEventListener('click', function () {
+            lightboxImg.src = s.src;
+            lightboxImg.alt = s.title;
+            lightboxCap.textContent = s.title;
+            lightbox.classList.add('open');
+          });
+          filmstrip.appendChild(btn);
+        });
+      }
+      renderGallery('all');
+
+      document.getElementById('galleryFilters').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-cat]');
+        if (!b) return;
+        this.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        renderGallery(b.getAttribute('data-cat'));
+      });
+      function closeLightbox() { lightbox.classList.remove('open'); }
+      document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+
+      /* 6. 国内多线路自动测速 + version.json 实时同步 */
+      var apkUrl = 'https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk';
+      var versionName = '1.0.0';
+      var apkSizeStr = '12.9 MB';
+      var mirrors = [
+        { name: '高速线路 1', prefix: 'https://gh-proxy.org/', ping: 'https://gh-proxy.org/' },
+        { name: '高速线路 2', prefix: 'https://gh-proxy.com/', ping: 'https://gh-proxy.com/' },
+        { name: '高速线路 3', prefix: 'https://gh.ddlc.top/',  ping: 'https://gh.ddlc.top/' },
+        { name: '高速线路 4', prefix: 'https://git.yylx.win/', ping: 'https://git.yylx.win/' },
+        { name: '香港加速线', prefix: 'https://hk.gh-proxy.org/', ping: 'https://hk.gh-proxy.org/' },
+        { name: 'GitHub 官方直链', prefix: '', ping: null }
+      ];
+
+      var mirrorBox = document.getElementById('mirrorBox');
+      var mirrorToggle = document.getElementById('mirrorToggle');
+      var mirrorItems = document.getElementById('mirrorItems');
+      var mirrorBtnLabel = document.getElementById('mirrorBtnLabel');
+      var mirrorStatus = document.getElementById('mirrorStatus');
+      var primaryLinks = Array.prototype.slice.call(document.querySelectorAll('.js-dl-primary'));
+      var bestMs = Infinity;
+
+      mirrorToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = mirrorBox.classList.toggle('open');
+        mirrorToggle.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', function (e) {
+        if (!mirrorBox.contains(e.target)) {
+          mirrorBox.classList.remove('open');
+          mirrorToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      function pickMirror(idx, msStr) {
+        var m = mirrors[idx];
+        var url = m.prefix ? m.prefix + apkUrl : apkUrl;
+        primaryLinks.forEach(function (a) { a.href = url; });
+        mirrorBtnLabel.textContent = m.name;
+        document.getElementById('bottomDlText').textContent = '使用「' + m.name + '」下载 v' + versionName;
+        if (msStr) {
+          mirrorStatus.textContent = '已自动优选 ' + m.name + '（' + msStr + '） · ' + apkSizeStr + ' · 免费闭源无广告';
+        }
+        mirrorItems.querySelectorAll('.mirror-item').forEach(function (el, i) {
+          el.classList.toggle('active', i === idx);
+        });
+      }
+
+      function renderMirrors() {
+        mirrorItems.innerHTML = '';
+        mirrors.forEach(function (m, idx) {
+          var a = document.createElement('a');
+          a.className = 'mirror-item' + (idx === 0 ? ' active' : '');
+          a.href = m.prefix ? m.prefix + apkUrl : apkUrl;
+          a.setAttribute('role', 'menuitem');
+          a.innerHTML = '<span>' + m.name + '</span><em id="ms-' + idx + '">' + (m.ping ? '测速中' : '海外直连') + '</em>';
+          a.addEventListener('click', function () {
+            pickMirror(idx, document.getElementById('ms-' + idx).textContent);
+            mirrorBox.classList.remove('open');
+          });
+          mirrorItems.appendChild(a);
+        });
+      }
+
+      function probeMirrors() {
+        bestMs = Infinity;
+        mirrors.forEach(function (m, idx) {
+          if (!m.ping) return;
+          var t0 = performance.now();
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var tm = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+          fetch(m.ping + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+            .then(function () {
+              clearTimeout(tm);
+              var ms = Math.max(12, Math.round(performance.now() - t0));
+              var el = document.getElementById('ms-' + idx);
+              if (el) el.textContent = ms + 'ms';
+              if (ms < bestMs) {
+                bestMs = ms;
+                pickMirror(idx, ms + 'ms');
+              }
+            })
+            .catch(function () {
+              clearTimeout(tm);
+              var el = document.getElementById('ms-' + idx);
+              if (el) el.textContent = '较慢';
+            });
+        });
+      }
+
+      fetch('version.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.versionName) {
+            versionName = d.versionName;
+            if (d.apkUrl) apkUrl = d.apkUrl;
+            if (d.apkSize) apkSizeStr = (d.apkSize / (1024 * 1024)).toFixed(1) + ' MB';
+            document.getElementById('navVer').textContent = 'v' + versionName;
+            document.getElementById('heroDlText').textContent = '免费高速下载 v' + versionName;
+            document.getElementById('relVer').textContent = 'v' + versionName;
+            if (d.title) document.getElementById('relTitle').textContent = d.title;
+            if (d.publishedAt) document.getElementById('relDate').textContent = '正式版 · ' + d.publishedAt;
+            document.getElementById('relSize').textContent = apkSizeStr;
+            document.getElementById('mirrorHead').textContent = '国内加速线路自动测速 · ' + apkSizeStr;
+            if (d.releaseUrl) document.getElementById('releasesLink').href = d.releaseUrl;
+            var lines = Array.isArray(d.notes) ? d.notes : (typeof d.notes === 'string' ? d.notes.split('\n').map(function (s) { return s.replace(/^[•\-\*]\s*/, '').trim(); }).filter(Boolean) : []);
+            if (lines.length) {
+              var ul = document.getElementById('releaseNotes');
+              ul.innerHTML = '';
+              lines.forEach(function (n) {
+                var li = document.createElement('li');
+                li.textContent = n;
+                ul.appendChild(li);
+              });
+            }
+          }
+        })
+        .catch(function () {})
+        .finally(function () {
+          renderMirrors();
+          pickMirror(0);
+          probeMirrors();
+        });
+
+      /* 7. 请开发者喝杯咖啡切换 */
+      var donateTabs = document.getElementById('donateTabs');
+      var donateQrPanel = document.getElementById('donateQrPanel');
+      var donateBadge = document.getElementById('donateBadge');
+      var donateQrImg = document.getElementById('donateQrImg');
+      var donateHint = document.getElementById('donateHint');
+      donateTabs.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-ch]');
+        if (!b) return;
+        donateTabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        if (b.getAttribute('data-ch') === 'alipay') {
+          donateQrPanel.classList.add('alipay');
+          donateBadge.textContent = '支付宝扫一扫 · 随心赞赏';
+          donateQrImg.src = 'images/qr_alipay.png';
+          donateQrImg.alt = '支付宝收款码';
+          donateHint.textContent = '支付宝扫一扫随心赞赏，支持持续打磨更多 iOS 风格安卓原生应用';
+        } else {
+          donateQrPanel.classList.remove('alipay');
+          donateBadge.textContent = '微信扫一扫 · 首选推荐';
+          donateQrImg.src = 'images/qr_wechat.png';
+          donateQrImg.alt = '微信支付收款码';
+          donateHint.textContent = '微信扫一扫随心赞赏，支持持续打磨更多 iOS 风格安卓原生应用';
+        }
+      });
+    })();
+  </script>
+  <script defer src="https://cndichengyu.github.io/apple-suite/suite.js"></script>
+</body>
+</html>

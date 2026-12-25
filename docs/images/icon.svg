@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F2F6FC"/>
+    </linearGradient>
+    <linearGradient id="dial" x1="54" y1="14" x2="54" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3CC4FF"/>
+      <stop offset="55%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#0066E5"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#002255" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="108" height="108" rx="24" fill="url(#bg)"/>
+  <circle cx="54" cy="54" r="40" fill="url(#dial)"/>
+  <circle cx="54" cy="54" r="39.2" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+  <g stroke="rgba(255,255,255,0.9)" stroke-linecap="round" stroke-width="1.8">
+    <line x1="54" y1="18" x2="54" y2="24"/>
+    <line x1="54" y1="84" x2="54" y2="90"/>
+    <line x1="18" y1="54" x2="24" y2="54"/>
+    <line x1="84" y1="54" x2="90" y2="54"/>
+    <line x1="72" y1="22.8" x2="69" y2="28"/>
+    <line x1="36" y1="85.2" x2="39" y2="80"/>
+    <line x1="85.2" y1="36" x2="80" y2="39"/>
+    <line x1="22.8" y1="72" x2="28" y2="69"/>
+    <line x1="85.2" y1="72" x2="80" y2="69"/>
+    <line x1="22.8" y1="36" x2="28" y2="39"/>
+    <line x1="72" y1="85.2" x2="69" y2="80"/>
+    <line x1="36" y1="22.8" x2="39" y2="28"/>
+  </g>
+  <g stroke="rgba(255,255,255,0.58)" stroke-linecap="round" stroke-width="1.2">
+    <line x1="63.3" y1="19.2" x2="62.4" y2="22.7"/>
+    <line x1="44.7" y1="88.8" x2="45.6" y2="85.3"/>
+    <line x1="79.5" y1="28.5" x2="77" y2="31"/>
+    <line x1="28.5" y1="79.5" x2="31" y2="77"/>
+    <line x1="88.8" y1="44.7" x2="85.3" y2="45.6"/>
+    <line x1="19.2" y1="63.3" x2="22.7" y2="62.4"/>
+    <line x1="88.8" y1="63.3" x2="85.3" y2="62.4"/>
+    <line x1="19.2" y1="44.7" x2="22.7" y2="45.6"/>
+    <line x1="79.5" y1="79.5" x2="77" y2="77"/>
+    <line x1="28.5" y1="28.5" x2="31" y2="31"/>
+    <line x1="63.3" y1="88.8" x2="62.4" y2="85.3"/>
+    <line x1="44.7" y1="19.2" x2="45.6" y2="22.7"/>
+  </g>
+  <g filter="url(#shadow)">
+    <polygon points="78,30 59.8,59.8 48.2,48.2" fill="#FF3B30"/>
+    <polygon points="30,78 48.2,48.2 59.8,59.8" fill="#FFFFFF"/>
+    <circle cx="54" cy="54" r="2.7" fill="#E5E5EA"/>
+  </g>
+</svg>

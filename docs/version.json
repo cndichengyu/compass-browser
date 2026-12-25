@@ -1,0 +1,17 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "publishedAt": "2026-12-24",
+  "title": "v1.0.0 · 首个正式版：Chromium 内核 + 真·网页实时液态玻璃折射",
+  "notes": "• 1:1 复刻 iOS 26 Safari 液态玻璃：Android 13+ 采用 AGSL 实时光学曲面折射、色散、45° 对角高光棱线与果冻弹性物理；支持任意网页底栏实时折射下方色彩，并随页面亮暗区自动切换浅色/深色玻璃与黑/白图标\n• 真实 Chromium Blink / V8 内核：支持 8 标签 LRU 休眠复用池、WebViewFeature.MULTI_PROFILE 真无痕隔离空间、Safe Browsing 安全浏览、算法深色网页、页内查找、打印/导出 PDF、全屏视频与文件上传下载\n• 起始页四段水滴中枢：起始页 / 书签 / 阅读列表 / 历史记录 120fps 跟手横滑，内置 11 款苹果风程序壁纸与相册自定义背景，以及纯净 4 主题 Safari 阅读器模式\n• 自定义搜索引擎二级管理页：内置百度、必应、Google、DuckDuckGo、搜狗，支持一键填入秘塔AI / Perplexity / B站 / 小红书 / GitHub 及任意 %s 自定义搜索模板，地址栏 0ms 即时联想\n• 内置跨站追踪拦截器（100+ 常见广告/统计域名）与实时隐私报告，内置多节点 4 线程分片高速软件内更新",
+  "apkUrl": "https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk",
+  "apkSize": 13530908,
+  "releaseUrl": "https://github.com/cndichengyu/compass-browser/releases/tag/v1.0.0",
+  "mirrors": [
+    "https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk",
+    "https://gh-proxy.com/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk",
+    "https://gh.ddlc.top/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk",
+    "https://git.yylx.win/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk",
+    "https://hk.gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk"
+  ]
+}
