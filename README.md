@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://cndichengyu.github.io/compass-browser/"><strong>🌐 访问官方网站</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk"><strong>⚡ 国内高速下载 (v1.0.0)</strong></a>
+  <a href="https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.1/compass-browser-v1.0.1.apk"><strong>⚡ 国内高速下载 (v1.0.1)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/cndichengyu/compass-browser/releases"><strong>📦 全部版本</strong></a>
 </p>
@@ -56,11 +56,11 @@
 
 > 说明：本仓库为**闭源免费发布仓库**，仅托管官方网站、实机截图与编译签名后的正式版 APK，不含应用源代码。
 
-- **[国内高速线路 1（推荐）](https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk)**
-- **[国内高速线路 2](https://gh-proxy.com/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk)**
-- **[国内高速线路 3](https://gh.ddlc.top/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk)**
-- **[国内高速线路 4](https://git.yylx.win/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk)**
-- **[GitHub 官方直链 (compass-browser-v1.0.0.apk)](https://github.com/cndichengyu/compass-browser/releases/download/v1.0.0/compass-browser-v1.0.0.apk)** · [查看 Releases 页面](https://github.com/cndichengyu/compass-browser/releases/tag/v1.0.0)
+- **[国内高速线路 1（推荐）](https://gh-proxy.org/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.1/compass-browser-v1.0.1.apk)**
+- **[国内高速线路 2](https://gh-proxy.com/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.1/compass-browser-v1.0.1.apk)**
+- **[国内高速线路 3](https://gh.ddlc.top/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.1/compass-browser-v1.0.1.apk)**
+- **[国内高速线路 4](https://git.yylx.win/https://github.com/cndichengyu/compass-browser/releases/download/v1.0.1/compass-browser-v1.0.1.apk)**
+- **[GitHub 官方直链 (compass-browser-v1.0.1.apk)](https://github.com/cndichengyu/compass-browser/releases/download/v1.0.1/compass-browser-v1.0.1.apk)** · [查看 Releases 页面](https://github.com/cndichengyu/compass-browser/releases/tag/v1.0.1)
 
 ## 请开发者喝杯咖啡 ☕
 
