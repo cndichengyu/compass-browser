@@ -115,6 +115,8 @@
       color: #fff;
       font-size: 13px;
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background 0.18s, transform 0.18s;
     }
     .nav-dl:hover { background: var(--blue); transform: translateY(-1px); }
@@ -1043,6 +1045,9 @@
     }
     @media (max-width: 600px) {
       .wrap { padding: 0 18px; }
+      .brand { font-size: 14px; white-space: nowrap; }
+      .brand-ver { display: none; }
+      .nav-dl { padding: 7px 14px; font-size: 12.5px; }
       .bento-grid { grid-template-columns: 1fr; }
       .hero-metrics { grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .metric-val { font-size: 18px; }
